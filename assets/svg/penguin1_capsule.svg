@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="136" viewBox="0 0 100 136">
+  <defs>
+    <linearGradient id="capHull" x1="12%" y1="0%" x2="88%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="32%" stop-color="#EEF9FF"/>
+      <stop offset="68%" stop-color="#D4ECFA"/>
+      <stop offset="100%" stop-color="#90B8D4"/>
+    </linearGradient>
+    <linearGradient id="capTip" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A8C6DC"/>
+      <stop offset="45%" stop-color="#E6F5FF"/>
+      <stop offset="100%" stop-color="#4B6884"/>
+    </linearGradient>
+    <linearGradient id="capOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFB26B"/>
+      <stop offset="52%" stop-color="#FF913D"/>
+      <stop offset="100%" stop-color="#C85F16"/>
+    </linearGradient>
+    <radialGradient id="portholeGlass" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#A8FFF2"/>
+      <stop offset="45%" stop-color="#54DFC9"/>
+      <stop offset="100%" stop-color="#0E4A5C"/>
+    </radialGradient>
+    <linearGradient id="metalRing" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7696B2"/>
+      <stop offset="35%" stop-color="#C8DFEE"/>
+      <stop offset="72%" stop-color="#4E6D8C"/>
+      <stop offset="100%" stop-color="#22374E"/>
+    </linearGradient>
+  </defs>
+  <line x1="50" y1="2" x2="50" y2="18" stroke="#8EB3CC" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="50" cy="3.5" r="2.2" fill="#FF913D"/>
+  <path d="M 50 14 C 66 28, 86 64, 90 124 L 90 134 L 10 134 L 10 124 C 14 64, 34 28, 50 14 Z"
+        fill="url(#capHull)" stroke="#0B1930" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M 50 14 C 57 20, 63 29, 67 39 L 33 39 C 37 29, 43 20, 50 14 Z"
+        fill="url(#capTip)" stroke="#0B1930" stroke-width="1.8"/>
+  <path d="M 46 24 C 34 42, 22 72, 18 126 L 26 126 C 29 76, 39 46, 48 27 Z"
+        fill="#FFFFFF" opacity="0.62"/>
+  <line x1="25" y1="62" x2="75" y2="62" stroke="#6E94B2" stroke-width="1.2" opacity="0.65"/>
+  <line x1="50" y1="39" x2="50" y2="72" stroke="#6E94B2" stroke-width="1.0" opacity="0.55"/>
+  <line x1="12" y1="108" x2="88" y2="108" stroke="#537694" stroke-width="1.4" opacity="0.7"/>
+  <path d="M 11.5 110 L 88.5 110 L 89.5 123 L 10.5 123 Z" fill="url(#capOrange)"/>
+  <line x1="11.5" y1="110" x2="88.5" y2="110" stroke="#0B1930" stroke-width="1.4"/>
+  <line x1="10.5" y1="123" x2="89.5" y2="123" stroke="#0B1930" stroke-width="1.4"/>
+  <circle cx="50" cy="84" r="14.5" fill="url(#metalRing)" stroke="#0B1930" stroke-width="2"/>
+  <circle cx="50" cy="84" r="10.5" fill="url(#portholeGlass)" stroke="#0B1930" stroke-width="1.4"/>
+  <ellipse cx="46.2" cy="80.2" rx="4.2" ry="2.5" transform="rotate(-32 46.2 80.2)" fill="#FFFFFF" opacity="0.78"/>
+  <circle cx="54.2" cy="88.5" r="1.5" fill="#D9F4FF" opacity="0.65"/>
+  <circle cx="50" cy="71.6" r="0.9" fill="#0B1930" opacity="0.7"/>
+  <circle cx="50" cy="96.4" r="0.9" fill="#0B1930" opacity="0.7"/>
+  <circle cx="37.6" cy="84" r="0.9" fill="#0B1930" opacity="0.7"/>
+  <circle cx="62.4" cy="84" r="0.9" fill="#0B1930" opacity="0.7"/>
+  <rect x="19" y="80" width="5" height="8" rx="2" fill="#1C314A" stroke="#54DFC9" stroke-width="0.8"/>
+  <rect x="76" y="80" width="5" height="8" rx="2" fill="#1C314A" stroke="#54DFC9" stroke-width="0.8"/>
+  <rect x="9.5" y="127" width="81" height="8.5" rx="1.5" fill="url(#metalRing)" stroke="#0B1930" stroke-width="2"/>
+  <line x1="26" y1="128" x2="26" y2="134.5" stroke="#0B1930" stroke-width="1.1" opacity="0.6"/>
+  <line x1="50" y1="128" x2="50" y2="134.5" stroke="#0B1930" stroke-width="1.1" opacity="0.6"/>
+  <line x1="74" y1="128" x2="74" y2="134.5" stroke="#0B1930" stroke-width="1.1" opacity="0.6"/>
+<defs><linearGradient id="vol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B1930" stop-opacity="0.45"/><stop offset="0.28" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#0B1930" stop-opacity="0.55"/></linearGradient></defs><rect x="32" y="62" width="36" height="68" fill="url(#vol)"/><path d="M32 76H68" stroke="#4A647E" stroke-width="1" opacity="0.7"/><circle cx="36" cy="79" r="1" fill="#2A425E"/><circle cx="44" cy="79" r="1" fill="#2A425E"/><circle cx="52" cy="79" r="1" fill="#2A425E"/><circle cx="60" cy="79" r="1" fill="#2A425E"/><path d="M32 110H68" stroke="#4A647E" stroke-width="1" opacity="0.7"/><circle cx="36" cy="113" r="1" fill="#2A425E"/><circle cx="44" cy="113" r="1" fill="#2A425E"/><circle cx="52" cy="113" r="1" fill="#2A425E"/><circle cx="60" cy="113" r="1" fill="#2A425E"/></svg>

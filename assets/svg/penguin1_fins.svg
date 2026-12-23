@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="148" viewBox="0 0 200 148">
+  <defs>
+    <linearGradient id="finLeftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#D4ECFA"/>
+      <stop offset="100%" stop-color="#7CA4C2"/>
+    </linearGradient>
+    <linearGradient id="finRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8E3F4"/>
+      <stop offset="55%" stop-color="#8AB1CE"/>
+      <stop offset="100%" stop-color="#4A6B89"/>
+    </linearGradient>
+    <linearGradient id="finOrange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFB26B"/>
+      <stop offset="100%" stop-color="#DC6718"/>
+    </linearGradient>
+    <linearGradient id="finMount" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#456380"/>
+      <stop offset="100%" stop-color="#1A2D44"/>
+    </linearGradient>
+  </defs>
+  <polygon points="62,18 12,102 12,138 58,126 62,118"
+           fill="url(#finLeftGrad)" stroke="#0B1930" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="60,72 14,136 58,125 60,118" fill="#6F97B6" opacity="0.45"/>
+  <polygon points="24,82 12,102 12,138 24,134.8" fill="url(#finOrange)" stroke="#0B1930" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="54" y="24" width="9" height="92" rx="3" fill="url(#finMount)" stroke="#0B1930" stroke-width="1.8"/>
+  <circle cx="58.5" cy="40" r="1.5" fill="#54DFC9"/>
+  <circle cx="58.5" cy="102" r="1.5" fill="#54DFC9"/>
+  <polygon points="138,18 188,102 188,138 142,126 138,118"
+           fill="url(#finRightGrad)" stroke="#0B1930" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="140,72 186,136 142,125 140,118" fill="#1C344D" opacity="0.38"/>
+  <polygon points="176,82 188,102 188,138 176,134.8" fill="url(#finOrange)" stroke="#0B1930" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="137" y="24" width="9" height="92" rx="3" fill="url(#finMount)" stroke="#0B1930" stroke-width="1.8"/>
+  <circle cx="141.5" cy="40" r="1.5" fill="#54DFC9"/>
+  <circle cx="141.5" cy="102" r="1.5" fill="#54DFC9"/>
+</svg>

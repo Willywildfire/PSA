@@ -1,0 +1,164 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://src/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://src/physics/physics_world.gd" id="2_physics"]
+[ext_resource type="Script" path="res://src/camera/orbital_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://src/camera/touch_camera_controller.gd" id="4_touch"]
+[ext_resource type="Script" path="res://src/rendering/atmosphere_renderer.gd" id="5_atmo_rend"]
+[ext_resource type="Script" path="res://src/rendering/planet_renderer.gd" id="6_planet_rend"]
+[ext_resource type="Script" path="res://src/rendering/launchpad_renderer.gd" id="7_pad_rend"]
+[ext_resource type="Script" path="res://src/rendering/cloud_layer_renderer.gd" id="8_cloud_rend"]
+[ext_resource type="Script" path="res://src/entities/test_probe.gd" id="9_probe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="10_hud"]
+[ext_resource type="Shader" path="res://assets/shaders/starfield.gdshader" id="11_star_shader"]
+[ext_resource type="Shader" path="res://assets/shaders/atmosphere_sky.gdshader" id="12_atmo_shader"]
+[ext_resource type="Script" path="res://src/entities/penguin_rocket.gd" id="13_rocket"]
+[ext_resource type="Script" path="res://src/rendering/rocket_part_visual.gd" id="14_part"]
+[ext_resource type="Script" path="res://src/rendering/rocket_effects.gd" id="15_effects"]
+[ext_resource type="PackedScene" path="res://scenes/ui/flight_hud.tscn" id="16_flight_hud"]
+[ext_resource type="Script" path="res://src/rendering/trajectory_renderer.gd" id="17_traj"]
+
+[ext_resource type="Shader" path="res://assets/shaders/post_fx.gdshader" id="18_post"]
+
+[ext_resource type="Script" path="res://src/rendering/scenery_renderer.gd" id="19_scenery"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
+shader = ExtResource("18_post")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_starfield"]
+shader = ExtResource("11_star_shader")
+shader_parameter/u_viewport_size = Vector2(1920, 1080)
+shader_parameter/u_parallax_offset = Vector2(0, 0)
+shader_parameter/u_star_visibility = 1.0
+shader_parameter/u_time = 0.0
+shader_parameter/u_deep_space_color = Color(0.02, 0.047, 0.098, 1)
+shader_parameter/u_space_blue_color = Color(0.043, 0.098, 0.188, 1)
+shader_parameter/u_ice_tint = Color(0.851, 0.957, 1, 1)
+shader_parameter/u_turquoise_tint = Color(0.329, 0.875, 0.788, 1)
+shader_parameter/u_warm_tint = Color(1, 0.678, 0.42, 1)
+shader_parameter/u_nebula_strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
+shader = ExtResource("12_atmo_shader")
+shader_parameter/u_viewport_size = Vector2(1920, 1080)
+shader_parameter/u_planet_radius_m = 300000.0
+shader_parameter/u_atmo_height_m = 50000.0
+shader_parameter/u_scale_height_m = 7500.0
+shader_parameter/u_atmo_fade_start_m = 45000.0
+shader_parameter/u_cam_altitude_m = 6.0
+shader_parameter/u_meters_per_pixel = 0.026
+shader_parameter/u_cam_up = Vector2(0, -1)
+shader_parameter/u_horizon_color = Color(0.835, 0.957, 1, 1)
+shader_parameter/u_low_sky_color = Color(0.325, 0.725, 0.925, 1)
+shader_parameter/u_mid_sky_color = Color(0.118, 0.345, 0.62, 1)
+shader_parameter/u_high_sky_color = Color(0.043, 0.098, 0.188, 1)
+shader_parameter/u_halo_rim_color = Color(0.329, 0.875, 0.788, 1)
+shader_parameter/u_time = 0.0
+shader_parameter/u_sun_dir = Vector2(0.72, -0.69)
+shader_parameter/u_aurora_strength = 0.0
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="PhysicsWorld" type="Node" parent="."]
+script = ExtResource("2_physics")
+
+[node name="OrbitalCamera" type="Node" parent="."]
+script = ExtResource("3_camera")
+
+[node name="TouchCameraController" type="Node" parent="."]
+script = ExtResource("4_touch")
+
+[node name="AtmosphereRenderer" type="Node" parent="."]
+script = ExtResource("5_atmo_rend")
+
+[node name="SkyLayer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="StarfieldRect" type="ColorRect" parent="SkyLayer"]
+material = SubResource("ShaderMaterial_starfield")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AtmosphereRect" type="ColorRect" parent="SkyLayer"]
+material = SubResource("ShaderMaterial_atmo")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WorldLayer" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="PlanetRenderer" type="Node2D" parent="WorldLayer"]
+z_index = 10
+script = ExtResource("6_planet_rend")
+
+[node name="LaunchpadRenderer" type="Node2D" parent="WorldLayer"]
+z_index = 20
+script = ExtResource("7_pad_rend")
+
+[node name="SceneryRenderer" type="Node2D" parent="WorldLayer"]
+z_index = 26
+script = ExtResource("19_scenery")
+
+[node name="CloudLayerRenderer" type="Node2D" parent="WorldLayer"]
+z_index = 25
+script = ExtResource("8_cloud_rend")
+
+[node name="TrajectoryRenderer" type="Node2D" parent="WorldLayer"]
+z_index = 28
+script = ExtResource("17_traj")
+
+[node name="TestProbe" type="Node2D" parent="WorldLayer"]
+visible = false
+z_index = 30
+script = ExtResource("9_probe")
+
+[node name="PenguinRocket" type="Node2D" parent="WorldLayer"]
+z_index = 32
+script = ExtResource("13_rocket")
+
+[node name="VisualRoot" type="Node2D" parent="WorldLayer/PenguinRocket"]
+
+[node name="FinsComponent" type="Node2D" parent="WorldLayer/PenguinRocket/VisualRoot"]
+script = ExtResource("14_part")
+
+[node name="EngineComponent" type="Node2D" parent="WorldLayer/PenguinRocket/VisualRoot"]
+script = ExtResource("14_part")
+
+[node name="TankComponent" type="Node2D" parent="WorldLayer/PenguinRocket/VisualRoot"]
+script = ExtResource("14_part")
+
+[node name="CapsuleComponent" type="Node2D" parent="WorldLayer/PenguinRocket/VisualRoot"]
+script = ExtResource("14_part")
+
+[node name="EffectsNode" type="Node2D" parent="WorldLayer/PenguinRocket"]
+z_index = 2
+script = ExtResource("15_effects")
+
+[node name="PostLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="PostRect" type="ColorRect" parent="PostLayer"]
+material = SubResource("ShaderMaterial_post")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UiLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="FlightHud" parent="UiLayer" instance=ExtResource("16_flight_hud")]
+
+[node name="DebugHud" parent="UiLayer" instance=ExtResource("10_hud")]
+visible = false
