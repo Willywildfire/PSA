@@ -384,7 +384,7 @@ func _draw_arctic_ocean_details(theta_min: float, theta_max: float, mpp: float) 
 		var spacing_m: float = clampf(mpp * 28.0, 6.0, 95.0)
 		var start_idx: int = int(floor(wave_start_m / spacing_m))
 		var end_idx: int = int(ceil(wave_end_m / spacing_m))
-		var max_waves: int = 90
+		var max_waves: int = [32, 60, 90][SimConfig.quality]
 		var step_i: int = maxi(1, int(ceil(float(end_idx - start_idx) / float(max_waves))))
 		var idx: int = start_idx
 		while idx <= end_idx:

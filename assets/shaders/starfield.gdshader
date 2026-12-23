@@ -78,9 +78,9 @@ vec3 star_layer(vec2 uv_aspect, float grid_scale, float parallax_mul, float size
 	}
 
 	float phase = hash21(cell + vec2(53.1, 11.7)) * 6.28318;
-	float speed = mix(0.65, 2.5, hash21(cell + vec2(91.4, 3.2)));
-	float twinkle = 0.80 + 0.20 * sin(u_time * speed + phase);
-	float chroma_shift = sin(u_time * speed * 0.6 + phase * 1.7) * 0.5 + 0.5;
+	float speed = mix(0.28, 0.95, hash21(cell + vec2(91.4, 3.2)));
+	float twinkle = 0.92 + 0.08 * sin(u_time * speed + phase);
+	float chroma_shift = sin(u_time * speed * 0.4 + phase * 1.7) * 0.5 + 0.5;
 
 	float color_pick = hash21(cell + vec2(7.7, 88.2));
 	vec3 star_col = u_ice_tint;

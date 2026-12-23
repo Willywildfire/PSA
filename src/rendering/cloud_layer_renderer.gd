@@ -104,7 +104,12 @@ func _draw() -> void:
 
 func _draw_local_clouds(fade: float) -> void:
 	var ppm: float = origin.pixels_per_meter
+	var q_step: int = [3, 2, 1][SimConfig.quality]
+	var c_idx: int = 0
 	for c: Dictionary in _local_clouds:
+		c_idx += 1
+		if q_step > 1 and (c_idx % q_step) != 0:
+			continue
 		var base_arc_m: float = float(c["arc_m"])
 		var span_m: float = float(c["span_m"])
 		var drift_mps: float = float(c["drift_mps"])

@@ -155,7 +155,7 @@ func _draw() -> void:
 			draw_colored_polygon(drift, SimConfig.COLOR_ICE_WHITE)
 
 	# 6. Ambient wind-drifting polar snow wisps across the pad
-	if ppm >= 2.2:
+	if ppm >= 2.2 and SimConfig.quality > 0:
 		_draw_blowing_snow(pad_px, ppm, hw)
 
 
@@ -220,7 +220,8 @@ func _draw_cryo_purge_plume(nozzle_pt: Vector2, ppm: float) -> void:
 
 func _draw_blowing_snow(pad_px: Vector2, ppm: float, hw: float) -> void:
 	var span_x: float = hw * 2.4
-	for i: int in range(24):
+	var count: int = [0, 14, 24][SimConfig.quality]
+	for i: int in range(count):
 		var seed_f: float = float(i) * 19.37
 		var speed: float = 0.14 + fposmod(seed_f * 0.037, 0.18)
 		var t_x: float = fposmod(seed_f * 0.17 + _pulse_time * speed, 1.0) - 0.5
@@ -238,7 +239,8 @@ var _retract: float = 0.0
 ## Service arms, ladder and railings, in tower SVG coordinates.
 func _draw_tower_details(top_left: Vector2, u: float) -> void:
 	var rocket := get_node("../PenguinRocket")
-	var away: bool = rocket.flight_state != 0 and rocket.countdown_remaining_s < 2.5
+	# Retract during late countdown (flight_state == 1) and stay retracted in flight (flight_state == 2)
+	var away: bool = (rocket.flight_state == 1 and rocket.countdown_remaining_s < 2.5) or rocket.flight_state >= 2
 	_retract = move_toward(_retract, 1.0 if away else 0.0, get_process_delta_time() * 0.7)
 	var at := func(x: float, y: float) -> Vector2:
 		return top_left + Vector2(x, y) * u

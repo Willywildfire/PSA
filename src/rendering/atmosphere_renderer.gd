@@ -63,13 +63,13 @@ func update_visuals(delta: float) -> void:
 		_star_mat.set_shader_parameter("u_parallax_offset", Vector2(px_x, px_y))
 		_star_mat.set_shader_parameter("u_star_visibility", star_vis)
 		_star_mat.set_shader_parameter("u_time", _elapsed_time)
-		_star_mat.set_shader_parameter("u_nebula_strength", 1.0)
+		_star_mat.set_shader_parameter("u_nebula_strength", [0.45, 0.80, 1.0][SimConfig.quality])
 
 	# Snowfall only near the ground, seen up close.
 	var post := get_node_or_null("../PostLayer/PostRect") as ColorRect
-	if post != null:
+	if post != null and post.material is ShaderMaterial:
 		var near: float = clampf(1.0 - cam_alt_m / 6000.0, 0.0, 1.0) * clampf(1.0 - mpp / 8.0, 0.0, 1.0)
-		(post.material as ShaderMaterial).set_shader_parameter("u_snow", near * 0.8)
+		(post.material as ShaderMaterial).set_shader_parameter("u_snow", near * 0.8 * (1.0 if SimConfig.quality > 0 else 0.0))
 
 	if _atmo_mat != null:
 		var alt_aurora: float = clampf((cam_alt_m - 3000.0) / 14000.0, 0.0, 1.0)
