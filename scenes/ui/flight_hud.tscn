@@ -1,0 +1,664 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/ui/flight_hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/svg/psa_logo.svg" id="2_logo"]
+[ext_resource type="Script" path="res://src/ui/attitude_gauge.gd" id="3_att"]
+[ext_resource type="Script" path="res://src/ui/throttle_slider.gd" id="4_thr"]
+[ext_resource type="Script" path="res://src/ui/hold_touch_button.gd" id="5_hold"]
+
+[node name="FlightHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TopRow" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TelemetryPanel" type="PanelContainer" parent="SafeMargin/RootVBox/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Logo" type="TextureRect" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Header"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PENGUIN-1 · TELEMETRIA v0.03"
+
+[node name="Grid" type="GridContainer" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="LblAlt" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Altitud"
+
+[node name="ValAltitude" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "0.0 m"
+horizontal_alignment = 2
+
+[node name="LblVs" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Vel. vertical"
+
+[node name="ValVSpeed" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "+0.0 m/s"
+horizontal_alignment = 2
+
+[node name="LblHs" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Vel. horitzontal"
+
+[node name="ValHSpeed" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "+0.0 m/s"
+horizontal_alignment = 2
+
+[node name="LblTime" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Temps (MET)"
+
+[node name="ValTime" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "00:00"
+horizontal_alignment = 2
+
+[node name="LblState" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Estat"
+
+[node name="ValState" type="Label" parent="SafeMargin/RootVBox/TopRow/TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "PRE-LLANÇAMENT"
+horizontal_alignment = 2
+
+[node name="V03TelemetryPanel" type="PanelContainer" parent="SafeMargin/RootVBox/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="FuelRow" type="HBoxContainer" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox"]
+layout_mode = 2
+
+[node name="LblFuel" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/FuelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "COMBUSTIBLE"
+
+[node name="ValFuel" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/FuelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "7000 / 7000 kg (100%)"
+horizontal_alignment = 2
+
+[node name="FuelBar" type="ProgressBar" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="Grid" type="GridContainer" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 2
+columns = 4
+
+[node name="LblDv" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Δv rest."
+
+[node name="ValDeltaV" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "3542 m/s"
+horizontal_alignment = 2
+
+[node name="LblMach" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Mach"
+
+[node name="ValMach" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "0.00"
+horizontal_alignment = 2
+
+[node name="LblBurn" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "T. cremat"
+
+[node name="ValBurnTime" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "--"
+horizontal_alignment = 2
+
+[node name="LblQ" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Q din."
+
+[node name="ValDynQ" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "0 Pa"
+horizontal_alignment = 2
+
+[node name="LblMass" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Massa"
+
+[node name="ValMass" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "10000 kg"
+horizontal_alignment = 2
+
+[node name="LblAtmo" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Atmosfera"
+
+[node name="ValAtmo" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "100.0%"
+horizontal_alignment = 2
+
+[node name="LblIsp" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Isp"
+
+[node name="ValIsp" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "270.0 s"
+horizontal_alignment = 2
+
+[node name="LblHeat" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Calor"
+
+[node name="ValHeat" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "0%"
+horizontal_alignment = 2
+
+[node name="LblDrag" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Drag"
+
+[node name="ValDrag" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "0.0 kN"
+horizontal_alignment = 2
+
+[node name="LblSm" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Estab. SM"
+
+[node name="ValSM" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "+2.63 m"
+horizontal_alignment = 2
+
+[node name="LblTraj" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Traject."
+
+[node name="ValTrajType" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "EN SUPERFÍCIE"
+horizontal_alignment = 2
+
+[node name="LblAp" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "AP / PE"
+
+[node name="ApPeBox" type="HBoxContainer" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+alignment = 2
+
+[node name="ValAp" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid/ApPeBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "0.0 m"
+
+[node name="Sep" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid/ApPeBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "/"
+
+[node name="ValPe" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid/ApPeBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "0.0 m"
+
+[node name="LblTAp" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "T -> AP"
+
+[node name="ValTimeAp" type="Label" parent="SafeMargin/RootVBox/TopRow/V03TelemetryPanel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "--"
+horizontal_alignment = 2
+
+[node name="TopSpacer" type="Control" parent="SafeMargin/RootVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RightTopVBox" type="VBoxContainer" parent="SafeMargin/RootVBox/TopRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TopActionsPanel" type="PanelContainer" parent="SafeMargin/RootVBox/TopRow/RightTopVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/TopActionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnPause" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/TopActionsPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Pausa"
+
+[node name="BtnReset" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/TopActionsPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reiniciar"
+
+[node name="BtnRecenter" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/TopActionsPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Centrar"
+
+[node name="BtnPadView" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/TopActionsPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Base"
+
+[node name="BtnPlanetView" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/TopActionsPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Planeta"
+
+[node name="OptionsPanel" type="PanelContainer" parent="SafeMargin/RootVBox/TopRow/RightTopVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+columns = 4
+
+[node name="BtnTrajectory" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Trajectòria [V]: SÍ"
+
+[node name="BtnAero" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Aero: SÍ"
+
+[node name="BtnFins" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Aletes: SÍ"
+
+[node name="BtnVectors" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Vectors: NO"
+
+[node name="BtnShake" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Vibració: SÍ"
+
+[node name="BtnDebugHud" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Debug: NO"
+
+[node name="BtnVehicleMode" type="Button" parent="SafeMargin/RootVBox/TopRow/RightTopVBox/OptionsPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Mode: PENGUIN-1"
+
+[node name="CenterAlerts" type="CenterContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AlertsVBox" type="VBoxContainer" parent="SafeMargin/RootVBox/CenterAlerts"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="WarningPanel" type="PanelContainer" parent="SafeMargin/RootVBox/CenterAlerts/AlertsVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WarningLabel" type="Label" parent="SafeMargin/RootVBox/CenterAlerts/AlertsVBox/WarningPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "AVÍS"
+horizontal_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="SafeMargin/RootVBox/CenterAlerts/AlertsVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 54
+text = "3..."
+horizontal_alignment = 1
+
+[node name="MidSpacer" type="Control" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomRow" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="RocketControlsLeft" type="PanelContainer" parent="SafeMargin/RootVBox/BottomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/RootVBox/BottomRow/RocketControlsLeft"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AttitudeGauge" type="Control" parent="SafeMargin/RootVBox/BottomRow/RocketControlsLeft/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 114)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("3_att")
+
+[node name="RotateRow" type="HBoxContainer" parent="SafeMargin/RootVBox/BottomRow/RocketControlsLeft/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnRotateLeft" type="Control" parent="SafeMargin/RootVBox/BottomRow/RocketControlsLeft/VBox/RotateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 74)
+layout_mode = 2
+script = ExtResource("5_hold")
+button_text = "↺"
+subtitle_text = "ESQ [A]"
+
+[node name="BtnRotateRight" type="Control" parent="SafeMargin/RootVBox/BottomRow/RocketControlsLeft/VBox/RotateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 74)
+layout_mode = 2
+script = ExtResource("5_hold")
+button_text = "↻"
+subtitle_text = "DRE [D]"
+
+[node name="BtnSas" type="Button" parent="SafeMargin/RootVBox/BottomRow/RocketControlsLeft/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "SAS: ACTIU"
+
+[node name="BottomLeftSpacer" type="Control" parent="SafeMargin/RootVBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RocketCenterBar" type="HBoxContainer" parent="SafeMargin/RootVBox/BottomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 12
+
+[node name="BtnLaunch" type="Button" parent="SafeMargin/RootVBox/BottomRow/RocketCenterBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "LLANÇAR"
+
+[node name="BtnCutoff" type="Button" parent="SafeMargin/RootVBox/BottomRow/RocketCenterBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "TALLAR [X]"
+
+[node name="BottomRightSpacer" type="Control" parent="SafeMargin/RootVBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RocketControlsRight" type="PanelContainer" parent="SafeMargin/RootVBox/BottomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Readout" type="VBoxContainer" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 4
+
+[node name="LblThr" type="Label" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox/Readout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "POTÈNCIA"
+
+[node name="ValThrottle" type="Label" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "0%"
+
+[node name="LblThrust" type="Label" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox/Readout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Empenta"
+
+[node name="ValThrust" type="Label" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "0.0 kN"
+
+[node name="LblTwr" type="Label" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox/Readout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "TWR"
+
+[node name="ValTwr" type="Label" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "0.00"
+
+[node name="ThrottleSlider" type="Control" parent="SafeMargin/RootVBox/BottomRow/RocketControlsRight/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 210)
+layout_mode = 2
+script = ExtResource("4_thr")
+
+[node name="ReportOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.047, 0.098, 0.65)
+
+[node name="Center" type="CenterContainer" parent="ReportOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ReportCard" type="PanelContainer" parent="ReportOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="ReportOverlay/Center/ReportCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ReportTitle" type="Label" parent="ReportOverlay/Center/ReportCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "ATERRATGE SEGUR"
+horizontal_alignment = 1
+
+[node name="ReportSummary" type="Label" parent="ReportOverlay/Center/ReportCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Resum de missió"
+
+[node name="Buttons" type="HBoxContainer" parent="ReportOverlay/Center/ReportCard/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="BtnReportClose" type="Button" parent="ReportOverlay/Center/ReportCard/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+focus_mode = 0
+text = "Tancar"
+
+[node name="BtnReportRetry" type="Button" parent="ReportOverlay/Center/ReportCard/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+focus_mode = 0
+text = "Nou llançament"
