@@ -55,7 +55,7 @@ func update_visuals(delta: float) -> void:
 		var px_y: float = fposmod(origin.camera_pos_m.y * 0.0000035, 100.0)
 		# Drop stars cleanly to 0.0 in dense lower atmosphere (atmo_ratio > 0.72),
 		# fading in smoothly as altitude rises or when viewing from orbit.
-		var alt_star_vis: float = clampf(1.0 - pow(clampf(atmo_ratio / 0.72, 0.0, 1.0), 0.65), 0.0, 1.0)
+		var alt_star_vis: float = smoothstep(18000.0, 47000.0, cam_alt_m) * clampf(1.0 - pow(clampf(atmo_ratio / 0.72, 0.0, 1.0), 0.65), 0.0, 1.0)
 		var zoom_star_vis: float = clampf((mpp - 12.0) / 80.0, 0.0, 1.0)
 		var star_vis: float = clampf(maxf(alt_star_vis, zoom_star_vis), 0.0, 1.0)
 
@@ -63,7 +63,8 @@ func update_visuals(delta: float) -> void:
 		_star_mat.set_shader_parameter("u_parallax_offset", Vector2(px_x, px_y))
 		_star_mat.set_shader_parameter("u_star_visibility", star_vis)
 		_star_mat.set_shader_parameter("u_time", _elapsed_time)
-		_star_mat.set_shader_parameter("u_nebula_strength", 1.0)
+		_star_mat.set_shader_parameter("u_quality", SimConfig.quality)
+		_star_mat.set_shader_parameter("u_nebula_strength", [0.26, 0.46, 0.62][SimConfig.quality])
 
 	# Snowfall only near the ground, seen up close.
 	var post := get_node_or_null("../PostLayer/PostRect") as ColorRect
@@ -74,7 +75,7 @@ func update_visuals(delta: float) -> void:
 	if _atmo_mat != null:
 		var alt_aurora: float = clampf((cam_alt_m - 3000.0) / 14000.0, 0.0, 1.0)
 		var zoom_aurora: float = clampf((mpp - 25.0) / 180.0, 0.0, 1.0)
-		var aurora_strength: float = lerpf(0.0, 1.12, maxf(alt_aurora, zoom_aurora))
+		var aurora_strength: float = lerpf(0.0, [0.15, 0.34, 0.48][SimConfig.quality], maxf(alt_aurora, zoom_aurora))
 
 		_atmo_mat.set_shader_parameter("u_viewport_size", origin.viewport_size)
 		_atmo_mat.set_shader_parameter("u_planet_radius_m", planet.radius_m)

@@ -4,6 +4,9 @@ extends Node2D
 ## Differentiated angular wind drift across low, mid, high cirrus, and orbital bands,
 ## with sunlit upper crests and cool underside shading.
 
+const BANK: Texture2D = preload("res://assets/svg/cloud_bank.svg")
+const CIRRUS: Texture2D = preload("res://assets/svg/cloud_cirrus.svg")
+
 var planet: CelestialBodyData = null
 var origin: FloatingOrigin = null
 
@@ -44,6 +47,16 @@ func _generate_deterministic_clouds() -> void:
 			"puffs": rng.randi_range(3, 5),
 			"drift_mps": rng.randf_range(6.0, 12.0),
 			"layer": 0,
+		})
+
+	# North-pole weather bank, visible on ascent rather than only distant random clouds.
+	for i: int in range(7):
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var width: float = 260.0 + i * 70.0
+		_local_clouds.append({
+			"arc_m": side * (120.0 + i * 230.0), "span_m": 18000.0,
+			"alt_m": 950.0 + i * 165.0, "width_m": width, "height_m": width * 0.19,
+			"alpha": 0.43, "puffs": 5, "drift_mps": 7.0 + i * 0.6, "layer": 0,
 		})
 
 	# Mid stratocumulus (3,800 - 7,500 m)
@@ -104,7 +117,13 @@ func _draw() -> void:
 
 func _draw_local_clouds(fade: float) -> void:
 	var ppm: float = origin.pixels_per_meter
-	for c: Dictionary in _local_clouds:
+	for idx: int in range(_local_clouds.size()):
+		# Stable subset rather than re-randomising the sky on quality changes.
+		if SimConfig.quality == 0 and idx % 3 == 2:
+			continue
+		if SimConfig.quality == 1 and idx % 5 == 4:
+			continue
+		var c: Dictionary = _local_clouds[idx]
 		var base_arc_m: float = float(c["arc_m"])
 		var span_m: float = float(c["span_m"])
 		var drift_mps: float = float(c["drift_mps"])
@@ -123,49 +142,32 @@ func _draw_local_clouds(fade: float) -> void:
 			continue
 
 		var alpha: float = float(c["alpha"]) * fade
-		var puffs: int = int(c["puffs"])
 		var layer_id: int = int(c["layer"])
-
-		var shade_col: Color = Color(SimConfig.COLOR_CLOUD_SHADE.r, SimConfig.COLOR_CLOUD_SHADE.g, SimConfig.COLOR_CLOUD_SHADE.b, alpha * 0.62)
-		var body_col: Color = Color(SimConfig.COLOR_CLOUD_BRIGHT.r, SimConfig.COLOR_CLOUD_BRIGHT.g, SimConfig.COLOR_CLOUD_BRIGHT.b, alpha * 0.88)
-		var crest_col: Color = Color(1.0, 1.0, 1.0, alpha * 0.65)
-
-		var right_v: Vector2 = Vector2(cos(theta), sin(theta))
-		var up_v: Vector2 = Vector2(sin(theta), -cos(theta))
-		var sun_shift: Vector2 = (right_v * 0.16 + up_v * 0.24)
-		var denom: float = float(maxi(puffs - 1, 1))
-
-		if layer_id == 2:
-			# Feathered high-altitude cirrus streak
-			var p_l: Vector2 = center_px - right_v * (w_px * 0.50)
-			var p_m: Vector2 = center_px + up_v * (h_px * 0.18)
-			var p_r: Vector2 = center_px + right_v * (w_px * 0.52)
-			draw_polyline(PackedVector2Array([p_l, p_m, p_r]), Color(0.90, 0.97, 1.0, alpha * 0.45), maxf(h_px * 0.92, 2.5), true)
-			draw_polyline(PackedVector2Array([p_l + right_v * (w_px * 0.12), p_m + up_v * (h_px * 0.10), p_r - right_v * (w_px * 0.14)]), Color(1.0, 1.0, 1.0, alpha * 0.62), maxf(h_px * 0.42, 1.4), true)
+		# Continuous LOD and edge fade for the wraparound of each regional wind band.
+		alpha *= smoothstep(9.0, 23.0, w_px) * (1.0 - smoothstep(origin.viewport_size.x * 2.8, origin.viewport_size.x * 4.0, w_px))
+		alpha *= 1.0 - smoothstep(span_m * 0.93, span_m, absf(arc_m))
+		if alpha < 0.002:
 			continue
-
-		# Sculpted cumulus / stratocumulus with underside shadow & sunlit crest
-		for p_idx: int in range(puffs):
-			var t: float = (float(p_idx) / denom) - 0.5
-			var arch: float = 1.0 - absf(t) * 1.15
-			var r_px: float = maxf(h_px * (0.46 + 0.54 * arch), 3.0)
-			var offset: Vector2 = right_v * (t * w_px * 0.72) + up_v * (arch * h_px * 0.26)
-			draw_circle(center_px + offset - sun_shift * r_px, r_px * 0.98, shade_col)
-		for p_idx: int in range(puffs):
-			var t: float = (float(p_idx) / denom) - 0.5
-			var arch: float = 1.0 - absf(t) * 1.15
-			var r_px: float = maxf(h_px * (0.44 + 0.52 * arch), 3.0)
-			var offset: Vector2 = right_v * (t * w_px * 0.72) + up_v * (arch * h_px * 0.26)
-			draw_circle(center_px + offset, r_px, body_col)
-			draw_circle(center_px + offset + sun_shift * (r_px * 0.65), r_px * 0.56, crest_col)
+		var tex: Texture2D = CIRRUS if layer_id == 2 else BANK
+		var hw: float = w_px * 0.72
+		var hh: float = h_px * (1.24 if layer_id == 2 else 1.55)
+		draw_set_transform(center_px, theta, Vector2.ONE)
+		var tint := Color(0.94, 0.98, 1.0, alpha * 1.45)
+		if layer_id == 2:
+			tint.a *= 0.75
+		draw_texture_rect(tex, Rect2(-hw, -hh, hw * 2.0, hh * 2.0), false, tint)
+		draw_set_transform(Vector2.ZERO)
 
 
 func _draw_orbital_cloud_wisps(fade: float) -> void:
-	for w: Dictionary in _orbital_wisps:
+	for idx: int in range(_orbital_wisps.size()):
+		if SimConfig.quality == 0 and idx % 2 == 1:
+			continue
+		var w: Dictionary = _orbital_wisps[idx]
 		var th0: float = float(w["theta_start"]) + float(w["omega_rad_s"]) * _elapsed_time
 		var span: float = float(w["span_rad"])
 		var r_m: float = planet.radius_m + float(w["alt_m"])
-		var alpha: float = float(w["alpha"]) * fade
+		var alpha: float = float(w["alpha"]) * fade * 0.52
 		var width_px: float = float(w["thickness_px"])
 
 		var segs: int = 16

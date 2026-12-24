@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Penguin Space Agency v0.03 — Validació ===
+[OK] Densitat a nivell del mar (1.2250 ≈ 1.2250)
+[OK] Pressió a nivell del mar (101325.0000 ≈ 101325.0000)
+[OK] Escala exponencial a H = 7.500 m (0.3679 ≈ 0.3679)
+[OK] Suavitzat entre 45 km i 50 km
+[OK] Densitat nul·la a >= 50 km (0.0000 ≈ 0.0000)
+[OK] Pressió nul·la a 60 km (0.0000 ≈ 0.0000)
+[OK] Mach nul al buit (0.0000 ≈ 0.0000)
+[OK] Empenta a nivell del mar (180 kN) (180000.0000 ≈ 180000.0000)
+[OK] Empenta al buit (200 kN) (200000.0000 ≈ 200000.0000)
+[OK] Isp a nivell del mar (270 s) (270.0000 ≈ 270.0000)
+[OK] Isp al buit (300 s) (300.0000 ≈ 300.0000)
+[OK] Cabal màssic constant SL vs VAC (67.9811 ≈ 67.9811)
+[OK] Motor apagat sense combustible
+[OK] Temps de cremat total ~102.97 s (102.9698 ≈ 102.9700)
+[OK] Delta-v total al buit (Tsiolkovsky) (3542.0820 ≈ 3542.0800)
+[OK] Massa humida 10.000 kg (10000.0000 ≈ 10000.0000)
+[OK] Massa seca 3.000 kg (3000.0000 ≈ 3000.0000)
+[OK] CoM humit 5.465 m (5.4650 ≈ 5.4650)
+[OK] CoP amb aletes 2.840 m (2.8400 ≈ 2.8400)
+[OK] Estable amb aletes (SM > 0)
+[OK] Inestable sense aletes (SM < 0)
+[OK] Sense wave drag a Mach 0.5 (1.0000 ≈ 1.0000)
+[OK] Pic transònic a Mach 1.02 (1.2200 ≈ 1.2200)
+[OK] Sense wave drag a Mach 2.0 (1.0000 ≈ 1.0000)
+[OK] Resistència aerodinàmica positiva a 2 km
+[OK] Parell restaurador cap al prograd amb aletes
+[OK] Parell desestabilitzador sense aletes
+[OK] Zero drag fora de l'atmosfera (60 km) (0.0000 ≈ 0.0000)
+[OK] Zero escalfament fora de l'atmosfera (0.0000 ≈ 0.0000)
+[OK] Òrbita circular classificada com ORBIT
+[OK] Excentricitat gairebé nul·la en òrbita circular (0.0000 ≈ 0.0000)
+[OK] Periapsi a ~80 km (80000.0000 ≈ 80000.0000)
+[OK] Trajectòria hiperbòlica classificada com ESCAPE
+[OK] Vol atmosfèric classificat com SUBORBITAL
+[OK] Predicció suborbital calcula punt d'impacte
+[OK] PhysicsWorld.step() eleva el coet amb empenta
+[OK] PhysicsWorld emet fuel_exhausted en esgotar el combustible
+[OK] Combustible clamped a 0 kg després d'esgotar-se (0.0000 ≈ 0.0000)
+[OK] Empenta nul·la després d'esgotar combustible (0.0000 ≈ 0.0000)
+[OK] Aterrament segur (<5 m/s, <=18°)
+[OK] Aterrament amb danys (5-12 m/s)
+[OK] Aterrament amb danys per inclinació
+[OK] Destruït (>12 m/s)
+[OK] Destruït per bolcada severa (>50°)
+=== Resultat: 44 OK | 0 ERRORS ===

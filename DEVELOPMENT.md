@@ -1,7 +1,7 @@
 # DEVELOPMENT.md — Penguin Space Agency (v0.03.1)
 
 ## Arquitectura
-- **Motor**: Godot 4.2+ (`GL Compatibility`), paisatge Android `1920x1080`, 60 FPS, offline.
+- **Motor**: Godot 4.8 (`GL Compatibility`), paisatge Android `1920x1080`, 60 FPS, offline.
 - **Precisió**: coordenades i gravetat en doble precisió (`Vec2D`, `CelestialBodyData`) amb `FloatingOrigin` per evitar jitter lluny de Polàris.
 - **Arrel de composició**: `scenes/main.tscn` -> `src/main.gd` (`MainWorld`).
 
@@ -28,7 +28,7 @@
 - **Tàctil / Ratolí**: lliscador vertical de potència (`ThrottleSlider`), botons multitàctils de rotació (`HoldTouchButton`), gestos de pinça/arrossegament per càmera i botons del HUD per a `LLANÇAR`, `TALLAR [X]`, `SAS`, `Trajectòria`, `Aero`, `Aletes`, `Vectors`, `Vibració`, `Debug` i commutador `PENGUIN-1` / `Sonda`.
 
 ## Validació
-Executa les proves headless amb Godot 4.2+:
+Executa les proves headless amb Godot 4.8:
 ```bash
 godot --headless --path penguin_space_agency --script res://tests/run_validation.gd
 ```
@@ -37,9 +37,31 @@ godot --headless --path penguin_space_agency --script res://tests/run_validation
 1. `penguin_space_agency_v0.03_part1.zip` (31 fitxers): configuració, shaders, SVGs, càmera, física v0.03, renderitzadors base i `debug_hud.gd`.
 2. `penguin_space_agency_v0.03_part2a.zip` (7 fitxers): `scenes/main.tscn`, `scenes/ui/debug_hud.tscn`, `src/main.gd`, `src/entities/penguin_rocket.gd`, `src/rendering/rocket_effects.gd`, `src/rendering/rocket_part_visual.gd`, `src/rendering/trajectory_renderer.gd`.
 3. `penguin_space_agency_v0.03_part2b.zip` (8 fitxers): `scenes/ui/flight_hud.tscn`, `src/ui/flight_hud.gd`, `src/ui/attitude_gauge.gd`, `src/ui/throttle_slider.gd`, `src/ui/hold_touch_button.gd`, `tests/run_validation.gd`, `CHANGELOG.md`, `DEVELOPMENT.md`.
-4. `penguin_space_agency_v0.03_complete.zip` (46 fitxers): projecte sencer llest per descomprimir i obrir a Godot 4.2+.
+4. `penguin_space_agency_v0.03_complete.zip` (46 fitxers): projecte sencer llest per descomprimir i obrir a Godot 4.8.
 
-## Gràfics (revisió actual)
+## Gràfics (revisions anteriors)
 - Braços i detalls de la torre: `launchpad_renderer.gd::_draw_tower_details`.
 - Flames: `rocket_effects.gd::_draw_engine_flame` i `_plume`.
 - Qualitat: `SimConfig.quality` (0-2) controla el fum d’enlairament, la resplendor i el postprocés (LOW el desactiva, neu inclosa).
+
+## Versió 0.03.1 — revisió r4
+
+Consulta `GRAPHICS.md` per l'arquitectura gràfica, les textures, els nivells de qualitat i les limitacions. Aquesta revisió és una extensió del projecte r3, no una reconstrucció, i conserva les regles de simulació. Les versions 0.03.2 (acceleració temporal), 0.03.3 (HUD/UI), 0.03.4 (optimització general), 0.03.5 (auditoria) i 0.04 (editor) no s'han desenvolupat aquí.
+
+### Com executar
+1. Descomprimeix el ZIP complet i conserva la carpeta `penguin_space_agency`.
+2. Al gestor de projectes de Godot 4.8, importa `project.godot`.
+3. Obre el projecte i prem F5. El motor reimportarà automàticament els recursos SVG i shaders.
+4. F10 / ◉ activa o desactiva el mode cinematogràfic. El control de qualitat és provisional.
+
+### Proves
+Des de la carpeta arrel:
+```bash
+godot --headless --editor --path . --import --quit
+godot --headless --path . --script res://tests/run_validation.gd
+godot --headless --path . --script res://tests/run_visual_smoke.gd
+```
+Si s'executa amb pantalla i es volen captures: `godot --path . --script res://tests/run_visual_smoke.gd -- --captures`.
+
+### Android
+El projecte inclou `export_presets.cfg` amb el preset Android APK de depuració, ARM64-v8a, paisatge, aplicació `org.penguinspaceagency.psa`, versió 0.03.1 i identificador de paquet estable. Instal·la les plantilles d'exportació corresponents a Godot 4.8 i configura Java SDK, Android SDK/platform-tools i el keystore de depuració a Editor Settings. Després Project > Export > Android > Export Project amb Debug activat. No inclou credencials.

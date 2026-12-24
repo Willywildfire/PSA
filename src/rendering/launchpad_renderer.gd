@@ -6,10 +6,15 @@ extends Node2D
 ## and ambient blowing snow particles.
 
 const TOWER_TEX: Texture2D = preload("res://assets/svg/launchpad_tower.svg")
+const PSA_LOGO: Texture2D = preload("res://assets/svg/psa_logo.svg")
+const VAPOR: Texture2D = preload("res://assets/svg/vapor_puff.svg")
 
 var planet: CelestialBodyData = null
 var origin: FloatingOrigin = null
 var _pulse_time: float = 0.0
+var _retract: float = 0.0
+var _purge: float = 0.0
+var _preparing: bool = false
 
 
 func setup(p_planet: CelestialBodyData, p_origin: FloatingOrigin) -> void:
@@ -19,6 +24,11 @@ func setup(p_planet: CelestialBodyData, p_origin: FloatingOrigin) -> void:
 
 func update_visuals(delta: float) -> void:
 	_pulse_time += delta
+	var rocket: PenguinRocket = get_node("../PenguinRocket")
+	_preparing = rocket.visible and rocket.flight_state == PenguinRocket.FlightState.COUNTDOWN
+	var away: bool = rocket.visible and rocket.flight_state != PenguinRocket.FlightState.PRELAUNCH and (not _preparing or rocket.countdown_remaining_s < 2.5)
+	_retract = move_toward(_retract, 1.0 if away else 0.0, delta * 0.75)
+	_purge = move_toward(_purge, 1.0 if _preparing else 0.14 if not away else 0.0, delta * 2.0)
 	queue_redraw()
 
 
@@ -62,6 +72,8 @@ func _draw() -> void:
 
 	var slab_rect: Rect2 = Rect2(pad_px.x - hw, pad_px.y, hw * 2.0, maxf(0.85 * ppm, 2.0))
 	draw_rect(slab_rect, SimConfig.COLOR_CONCRETE_MID, true)
+	if ppm > 1.0:
+		_draw_concrete_detail(pad_px, ppm)
 
 	var core_hw: float = SimConfig.LAUNCHPAD_CORE_HALF_WIDTH_M * ppm
 	var trench_h: float = maxf(1.8 * ppm, 2.8)
@@ -106,18 +118,17 @@ func _draw() -> void:
 		var tower_w_px: float = tower_h_px * (tex_size.x / maxf(tex_size.y, 1.0))
 		var tower_x: float = pad_px.x + SimConfig.TOWER_OFFSET_X_M * ppm - tower_w_px * 0.37
 		var tower_y: float = pad_px.y - tower_h_px * 0.9833
-		_draw_tower_details(Vector2(tower_x, tower_y), tower_w_px / 256.0)
-
-		if ppm >= 1.5:
+		if ppm >= 1.5 and _purge > 0.01:
 			_draw_cryo_purge_plume(
 				Vector2(tower_x + tower_w_px * 0.84, tower_y + tower_h_px * 0.30),
 				ppm
 			)
 
 		draw_texture_rect(TOWER_TEX, Rect2(tower_x, tower_y, tower_w_px, tower_h_px), false)
-
+		if ppm > 0.7:
+			_draw_tower_details(Vector2(tower_x, tower_y), tower_w_px / 256.0)
 		var tip_px: Vector2 = Vector2(tower_x + tower_w_px * (94.0 / 256.0), tower_y + tower_h_px * (14.0 / 360.0))
-		var blink: float = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(_pulse_time * 3.4), 2.0)
+		var blink: float = 0.22 + 0.78 * pow(0.5 + 0.5 * sin(_pulse_time * (9.5 if _preparing else 2.6)), 2.0)
 		draw_circle(tip_px, clampf(0.85 * ppm, 3.0, 14.0) * (0.8 + 0.4 * blink), Color(1.0, 0.569, 0.239, 0.32 * blink))
 		draw_circle(tip_px, clampf(0.32 * ppm, 1.8, 5.0), Color(1.0, 0.78, 0.52, 0.85 + 0.15 * blink))
 
@@ -214,13 +225,14 @@ func _draw_cryo_purge_plume(nozzle_pt: Vector2, ppm: float) -> void:
 		var drift_x: float = (0.3 + phase * 5.8) * ppm
 		var drift_y: float = (phase * 1.4 - sin(phase * PI) * 0.65) * ppm
 		var radius_px: float = (0.45 + phase * 1.55) * ppm
-		var alpha: float = sin(phase * PI) * 0.34
-		draw_circle(nozzle_pt + Vector2(drift_x, drift_y), maxf(radius_px, 1.8), Color(0.90, 0.97, 1.0, alpha))
+		var alpha: float = sin(phase * PI) * 0.68 * _purge
+		var sz: Vector2 = Vector2(radius_px * 3.0, radius_px * 1.8)
+		draw_texture_rect(VAPOR, Rect2(nozzle_pt + Vector2(drift_x, drift_y) - sz * 0.5, sz), false, Color(0.90, 0.97, 1.0, alpha))
 
 
 func _draw_blowing_snow(pad_px: Vector2, ppm: float, hw: float) -> void:
 	var span_x: float = hw * 2.4
-	for i: int in range(24):
+	for i: int in range([6, 14, 24][SimConfig.quality]):
 		var seed_f: float = float(i) * 19.37
 		var speed: float = 0.14 + fposmod(seed_f * 0.037, 0.18)
 		var t_x: float = fposmod(seed_f * 0.17 + _pulse_time * speed, 1.0) - 0.5
@@ -228,18 +240,12 @@ func _draw_blowing_snow(pad_px: Vector2, ppm: float, hw: float) -> void:
 		var px: float = pad_px.x + t_x * span_x
 		var py: float = pad_px.y - (0.3 + t_y * 12.5) * ppm
 		var r_px: float = clampf((0.06 + fposmod(seed_f, 0.08)) * ppm, 1.1, 2.6)
-		var alpha: float = (0.28 + 0.30 * sin(_pulse_time * 2.5 + seed_f)) * (1.0 - t_y * 0.45)
+		var alpha: float = (0.28 + 0.25 * sin(_pulse_time * 2.5 + seed_f)) * (1.0 - t_y * 0.45)
 		draw_circle(Vector2(px, py), r_px, Color(0.94, 0.99, 1.0, alpha))
-
-
-var _retract: float = 0.0
 
 
 ## Service arms, ladder and railings, in tower SVG coordinates.
 func _draw_tower_details(top_left: Vector2, u: float) -> void:
-	var rocket := get_node("../PenguinRocket")
-	var away: bool = rocket.flight_state != 0 and rocket.countdown_remaining_s < 2.5
-	_retract = move_toward(_retract, 1.0 if away else 0.0, get_process_delta_time() * 0.7)
 	var at := func(x: float, y: float) -> Vector2:
 		return top_left + Vector2(x, y) * u
 	var steel := Color(0.24, 0.36, 0.52)
@@ -252,14 +258,45 @@ func _draw_tower_details(top_left: Vector2, u: float) -> void:
 		draw_line(at.call(46, y - 14), at.call(140, y - 14), Color(1.0, 0.57, 0.24), maxf(1.6 * u, 1.0))
 		for x: int in range(46, 141, 16):
 			draw_line(at.call(x, y - 14), at.call(x, y), steel, maxf(1.4 * u, 1.0))
-	var ang: float = -smoothstep(0.0, 1.0, _retract) * 1.4
-	for arm: Vector2 in [Vector2(109, 108), Vector2(216, 80)]:
+	var ang: float = -smoothstep(0.0, 1.0, _retract) * 1.46
+	for arm: Vector2 in [Vector2(150, 136), Vector2(235, 136)]:
 		var pivot: Vector2 = at.call(118, arm.x)
 		draw_set_transform(pivot, ang, Vector2.ONE * u)
-		draw_rect(Rect2(0, -7, arm.y, 14), Color(0.17, 0.27, 0.42))
-		for x: int in range(0, int(arm.y) - 13, 14):
+		draw_rect(Rect2(0, -7, arm.y * (1.0 - 0.38 * _retract), 14), Color(0.17, 0.27, 0.42))
+		# Fold the outer telescopic section as the arm swings clear.
+		var arm_len: float = arm.y * (1.0 - 0.38 * _retract)
+		draw_line(Vector2(0, -7), Vector2(arm_len, -7), Color(0.70, 0.84, 0.91), 1.7)
+		draw_line(Vector2(0, 7), Vector2(arm_len, 7), Color(0.08, 0.14, 0.22), 2.3)
+		for x: int in range(0, int(arm_len) - 13, 14):
 			draw_line(Vector2(x, -6), Vector2(x + 14, 6), steel, 2.5)
-		draw_rect(Rect2(arm.y - 20, -10, 20, 20), Color(1.0, 0.57, 0.24))
+		draw_rect(Rect2(arm_len - 20, -10, 20, 20), Color(1.0, 0.57, 0.24))
 		# Umbilical cable, detaches with the arm.
-		draw_polyline(PackedVector2Array([Vector2(0, 6), Vector2(arm.y * 0.5, 26), Vector2(arm.y, 8)]), Color(0.05, 0.08, 0.16), 3.0, true)
+		draw_polyline(PackedVector2Array([Vector2(0, 6), Vector2(arm_len * 0.5, 26), Vector2(arm_len, 8)]), Color(0.05, 0.08, 0.16), 3.0, true)
 		draw_set_transform(Vector2.ZERO)
+
+func _draw_concrete_detail(pad_px: Vector2, ppm: float) -> void:
+	var hw: float = SimConfig.LAUNCHPAD_HALF_WIDTH_M * ppm
+	var q: int = SimConfig.quality
+	# Cast contact shadow, precast seams and aggregate in a narrow concrete apron.
+	draw_rect(Rect2(pad_px.x - hw, pad_px.y + ppm * 0.68, hw * 2.0, ppm * 0.16), Color(0.07, 0.14, 0.24, 0.60))
+	for i: int in range(-13, 14):
+		var x: float = pad_px.x + i * 2.0 * ppm
+		if absf(x - pad_px.x) < SimConfig.LAUNCHPAD_CORE_HALF_WIDTH_M * ppm:
+			continue
+		draw_line(Vector2(x, pad_px.y + 0.04 * ppm), Vector2(x, pad_px.y + 0.78 * ppm), Color(0.10, 0.20, 0.31, 0.52), maxf(0.8, ppm * 0.035), true)
+	for i: int in range([28, 54, 100][q]):
+		var dx: float = sin(i * 19.39) * hw
+		if absf(dx) < SimConfig.LAUNCHPAD_CORE_HALF_WIDTH_M * ppm:
+			continue
+		var y: float = pad_px.y + (0.07 + 0.60 * absf(sin(i * 8.19))) * ppm
+		draw_line(Vector2(pad_px.x + dx, y), Vector2(pad_px.x + dx + 0.16 * ppm, y), Color(0.68, 0.78, 0.83, 0.25), maxf(0.6, ppm * 0.015), true)
+	# Paint the bright PSA badge on the service deck, away from the core.
+	var side_pos: Vector2 = pad_px + Vector2(12.5, 0.25) * ppm
+	if origin.is_screen_point_near_viewport(side_pos, 40.0):
+		draw_texture_rect(PSA_LOGO, Rect2(side_pos - Vector2.ONE * ppm * 0.5, Vector2.ONE * ppm), false)
+	# Directional warning chevrons face the exhaust trench.
+	for side: int in [-1, 1]:
+		for i: int in range(5):
+			var x: float = pad_px.x + side * (11.0 + i * 1.1) * ppm
+			var y: float = pad_px.y + ppm * 0.27
+			draw_line(Vector2(x, y), Vector2(x + side * 0.35 * ppm, y + 0.36 * ppm), Color(1.0, 0.64, 0.26, 0.9), maxf(0.9, ppm * 0.14), true)

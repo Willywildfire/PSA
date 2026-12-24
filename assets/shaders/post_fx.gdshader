@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-// v0.03.2 screen post-process: soft bloom, colour grade, vignette and polar snowfall.
+// v0.03.1 screen post-process: soft bloom, colour grade, vignette and polar snowfall.
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float u_snow : hint_range(0.0, 1.0) = 1.0;
 uniform float u_bloom : hint_range(0.0, 1.0) = 0.35;
@@ -17,7 +17,7 @@ float flakes(vec2 uv, float scale, float speed, float size) {
 	vec2 cell = floor(p);
 	float rnd = hash21(cell);
 	vec2 jitter = vec2(hash21(cell + 3.1), hash21(cell + 7.7)) * 0.6 + 0.2;
-	return smoothstep(size, 0.0, length(fract(p) - jitter)) * step(0.55, rnd);
+	return (1.0 - smoothstep(0.0, size, length(fract(p) - jitter))) * step(0.55, rnd);
 }
 
 void fragment() {

@@ -33,7 +33,10 @@ func _toggle_ui() -> void:
 	var ui := $UiLayer as CanvasLayer
 	ui.visible = not ui.visible
 	_eye.modulate.a = 0.45 if ui.visible else 0.12
-	_eye.get_parent().get_child(1).visible = ui.visible
+	_quality_button.visible = ui.visible
+	trajectory_renderer.visible = ui.visible
+	_touch_rot_left = false
+	_touch_rot_right = false
 
 
 func _add_eye_button() -> void:
@@ -49,7 +52,8 @@ func _add_eye_button() -> void:
 	_eye.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 	_eye.pressed.connect(_toggle_ui)
 	var q := Button.new()
-	q.text = "HIGH"
+	_quality_button = q
+	q.text = ["LOW", "MEDIUM", "HIGH"][SimConfig.quality]
 	q.focus_mode = Control.FOCUS_NONE
 	q.modulate.a = 0.7
 	layer.add_child(q)
@@ -60,10 +64,12 @@ func _add_eye_button() -> void:
 		q.text = ["LOW", "MEDIUM", "HIGH"][SimConfig.quality]
 		($PostLayer/PostRect.material as ShaderMaterial).set_shader_parameter("u_bloom", [0.0, 0.2, 0.35][SimConfig.quality])
 		$PostLayer.visible = SimConfig.quality > 0)
-	_eye.visibility_changed.connect(func() -> void: q.visible = _eye.visible)
+	_eye.tooltip_text = "Mode cinematogràfic (F10)"
+	q.tooltip_text = "Qualitat gràfica"
 
 
 var _eye: Button
+var _quality_button: Button
 
 
 func _ready() -> void:

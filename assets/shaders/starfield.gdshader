@@ -7,6 +7,7 @@ uniform vec2 u_viewport_size = vec2(1920.0, 1080.0);
 uniform vec2 u_parallax_offset = vec2(0.0, 0.0);
 uniform float u_star_visibility : hint_range(0.0, 1.0) = 1.0;
 uniform float u_time = 0.0;
+uniform int u_quality = 2;
 uniform float u_nebula_strength : hint_range(0.0, 1.5) = 1.0;
 
 uniform vec3 u_deep_space_color : source_color = vec3(0.020, 0.047, 0.098);
@@ -63,7 +64,7 @@ vec3 star_layer(vec2 uv_aspect, float grid_scale, float parallax_mul, float size
 	float brightness_norm = clamp((rnd - threshold) / max(1.0 - threshold, 0.001), 0.0, 1.0);
 	float radius = mix(0.024, 0.095, brightness_norm) * size_mul;
 
-	float core = smoothstep(radius, radius * 0.14, dist);
+	float core = (1.0 - smoothstep(radius * 0.14, radius, dist));
 	float glow = exp(-dist / max(radius * 1.95, 0.001)) * 0.38 * brightness_norm;
 
 	// Subtle 4-point diffraction spikes on the brightest foreground/mid stars.
@@ -72,15 +73,13 @@ vec3 star_layer(vec2 uv_aspect, float grid_scale, float parallax_mul, float size
 		float spike_strength = smoothstep(0.68, 1.0, brightness_norm);
 		float s_len = radius * mix(3.2, 5.8, spike_strength);
 		float s_wid = max(radius * 0.18, 0.005);
-		float h_arm = exp(-abs(delta.y) / s_wid) * smoothstep(s_len, 0.0, abs(delta.x));
-		float v_arm = exp(-abs(delta.x) / s_wid) * smoothstep(s_len, 0.0, abs(delta.y));
+		float h_arm = exp(-abs(delta.y) / s_wid) * (1.0 - smoothstep(0.0, s_len, abs(delta.x)));
+		float v_arm = exp(-abs(delta.x) / s_wid) * (1.0 - smoothstep(0.0, s_len, abs(delta.y)));
 		spikes = (h_arm + v_arm) * 0.42 * spike_strength;
 	}
 
-	float phase = hash21(cell + vec2(53.1, 11.7)) * 6.28318;
-	float speed = mix(0.65, 2.5, hash21(cell + vec2(91.4, 3.2)));
-	float twinkle = 0.80 + 0.20 * sin(u_time * speed + phase);
-	float chroma_shift = sin(u_time * speed * 0.6 + phase * 1.7) * 0.5 + 0.5;
+	// Stable magnitude and temperature: no atmosphere-induced scintillation in space.
+	float chroma_shift = hash21(cell + vec2(53.1, 11.7));
 
 	float color_pick = hash21(cell + vec2(7.7, 88.2));
 	vec3 star_col = u_ice_tint;
@@ -94,8 +93,8 @@ vec3 star_layer(vec2 uv_aspect, float grid_scale, float parallax_mul, float size
 		star_col = mix(u_ice_tint, vec3(0.78, 0.74, 1.0), 0.35);
 	}
 
-	float intensity = mix(0.42, 1.32, brightness_norm) * twinkle;
-	float edge = smoothstep(0.5, 0.38, max(abs(local.x), abs(local.y)));
+	float intensity = mix(0.42, 1.32, brightness_norm);
+	float edge = (1.0 - smoothstep(0.38, 0.5, max(abs(local.x), abs(local.y))));
 	return star_col * (core + glow + spikes) * intensity * edge;
 }
 
@@ -123,10 +122,10 @@ void fragment() {
 	bg *= vig;
 
 	vec3 stars = vec3(0.0);
-	stars += star_layer(uv_aspect, 68.0, 0.035, 0.56, 0.70, 0.5, 0.0) * 0.36;
+	if (u_quality > 0) stars += star_layer(uv_aspect, 68.0, 0.035, 0.56, 0.70, 0.5, 0.0) * 0.36;
 	stars += star_layer(uv_aspect, 42.0, 0.065, 0.74, 0.75, 1.0, 0.0) * 0.62;
 	stars += star_layer(uv_aspect, 23.0, 0.115, 0.96, 0.83, 2.0, 1.0) * 0.92;
-	stars += star_layer(uv_aspect, 11.5, 0.180, 1.26, 0.90, 3.0, 1.0) * 1.22;
+	if (u_quality > 1) stars += star_layer(uv_aspect, 11.5, 0.180, 1.26, 0.90, 3.0, 1.0) * 1.22;
 
 	vec3 final_col = bg + stars * u_star_visibility;
 	COLOR = vec4(final_col, 1.0);

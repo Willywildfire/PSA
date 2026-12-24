@@ -1,12 +1,41 @@
 # Changelog — Penguin Space Agency
 
+## 0.03.1-r2 — millora gràfica del planeta
+- Oceà i terreny: una sola malla contínua amb shader (`polar_surface.gdshader`). Eliminades les columnes verticals i les bandes planes; fons costaner, degradats, onades, reflexos, escuma, neu, gel, roca i penya-segats.
+- El mostreig inclou les costes exactes, de manera que el dibuix segueix el perfil de col·lisió.
+- Muntanyes: tres capes de paral·laxi per shader (`polar_mountains.gdshader`), amb perfils irregulars, esperons, neu i boira. Substitueixen els triangles i el panorama SVG.
+- Gel marí amb siluetes irregulars; retirades les línies d'onades, esquerdes i estrats dibuixades a part.
+- Globus: costes deformades amb soroll, profunditat oceànica, relleu, casquets irregulars, gel marí i badia polar sense vores rectes. La qualitat ja no canvia la geografia.
+- Cel: aurora de cortines irregulars i raigs solars sense patró periòdic.
+- Soroll sense `sin()` compartit (`noise_common.gdshaderinc`); validador GLES3 adaptat.
+- Sense canvis a física, coet, UI, radi ni gravetat.
+
+## 0.03.1-r1 — redisseny visual del Penguin-1 (pas 1/8)
+- Nous SVG per a càpsula, dipòsit, motor i aletes: volum, panells, metall, finestra, emblema PSA i inscripció PENGUIN-1.
+- Mateixes mides i punts d'encaix: sense canvis de codi, física, col·lisions, controls ni UI.
+
+## 0.03.1 — llum del motor
+- Nou `src/rendering/engine_glow.gd`: halo a la tovera i bassa de llum càlida al terra i la plataforma; s'esvaeix en 90 m i es desactiva en qualitat LOW. Només visual.
+
+## 0.03.1 — r4 (revisió gràfica, Godot 4.8)
+- Tres panorames polars vectorials originals, amb paral·laxi dependent de càmera, glaceres, neu, boira i relleu precalculat.
+- Cel polar diürn continu, estrelles sense parpelleig, núvols texturats irregulars i glacials, transició de la superfície al globus i millora dels biomes orbitals.
+- Mar amb bandes especulars, gel animat, facetes i reflexos simulats.
+- Plataforma amb braços telescòpics, purga durant el compte enrere, cancel·lació reversible, formigó texturat, marques i logo PSA.
+- Redisseny dels quatre components del Penguin-1, identificació vectorial PENGUIN-1, metall, detall i importació 2×.
+- Fum de textura suau amb límits segons qualitat, flama progressiva, correcció de la fossa de gasos, temperatura visual del motor i explosió ponderada per massa, combustible i velocitat.
+- F10 / ◉ oculta la trajectòria també; control provisional LOW/MEDIUM/HIGH.
+- Configuració Android conservada i documentada. Validació headless: 44 proves físiques + 20 d'integració correctes. Quatre shaders comprovats amb GLSL ES adaptat. Sense APK ni captures de pantalla reals en aquest entorn.
+- Cap modificació a `src/physics/`, `SimConfig` ni `tests/run_validation.gd`. Versió de producte mantinguda a 0.03.1; r4 identifica el lliurament de treball.
+
+
 ## v0.03.1 (revisió gràfica)
 - Fum, neu i resplendor a l’enlairament, balises, canonada, mode sense interfície (F10 / ◉) i exportació Android.
 
-## v0.03.3 — Nou ambient
+## v0.03.1 (revisió r3) — Nou ambient
 - Capvespre polar amb aurora i estrelles, serralades per capes, pingüins, iglús, focus i bandera.
 
-## v0.03.2 — Millora gràfica (Godot 4.8)
+## v0.03.1 (revisió r2) — Millora gràfica (Godot 4.8)
 - Cel més profund i raigs de sol; muntanyes amb carena, neu i boirina; gradients al gel, roca i mar.
 - Postprocés (resplendor, color, vinyeta), neu i tema nou per a la interfície.
 

@@ -12,6 +12,7 @@ extends Node2D
 ##  - Dynamic crash explosion (initial flash, double shockwave, tumbling fragments,
 ##    smoke, sparks, and persistent scorch crater with cooling embers)
 
+const VAPOR: Texture2D = preload("res://assets/svg/vapor_puff.svg")
 const MAX_SMOKE_PARTICLES: int = 110
 const MAX_SNOW_PARTICLES: int = 55
 const MAX_SPARK_PARTICLES: int = 80
@@ -30,6 +31,7 @@ var _heat_spark_accum: float = 0.0
 var _engine_active: bool = false
 var _is_destroyed: bool = false
 var _throttle: float = 0.0
+var _flame_throttle: float = 0.0
 var _altitude_m: float = 0.0
 var _nozzle_world_m: Vec2D = Vec2D.zero()
 var _body_center_world_m: Vec2D = Vec2D.zero()
@@ -49,16 +51,22 @@ var _explosions: Array[Dictionary] = []
 var _craters: Array[Dictionary] = []
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _glow: EngineGlow = null
 
 
 func setup(p_planet: CelestialBodyData, p_origin: FloatingOrigin) -> void:
 	planet = p_planet
 	origin = p_origin
 	_rng.seed = 20260031
+	if _glow == null:
+		_glow = EngineGlow.new()
+		add_child(_glow)
 	clear_effects()
 
 
 func clear_effects() -> void:
+	if _glow != null:
+		_glow.visible = false
 	_smoke.clear()
 	_snow.clear()
 	_sparks.clear()
@@ -68,6 +76,9 @@ func clear_effects() -> void:
 	_engine_active = false
 	_is_destroyed = false
 	_throttle = 0.0
+	_flame_throttle = 0.0
+	_blast_pos_m = null
+	_blast_start = -100.0
 	_is_damaged = false
 	_mach_number = 0.0
 	_heating_ratio = 0.0
@@ -98,10 +109,15 @@ func update_engine_state(
 	aoa_rad: float = 0.0,
 	body_center_world_m: Vec2D = null
 ) -> void:
-	_anim_time += delta
+	if not sim_paused:
+		_anim_time += delta
 	_throttle = clampf(throttle, 0.0, 1.0)
 	_is_destroyed = is_destroyed
 	_engine_active = (_throttle > 0.005) and (not is_destroyed)
+	if not sim_paused:
+		_flame_throttle = move_toward(_flame_throttle, _throttle if _engine_active else 0.0, delta * (8.0 if _engine_active else 5.0))
+	if is_destroyed:
+		_flame_throttle = 0.0
 	_altitude_m = maxf(altitude_m, 0.0)
 	_nozzle_world_m.copy_from(nozzle_world_m)
 	if body_center_world_m != null:
@@ -127,6 +143,9 @@ func update_engine_state(
 			_emit_heating_sparks(delta)
 		_update_particles(delta)
 
+	if _glow != null:
+		_glow.update_glow(planet, origin, _nozzle_world_m, _flame_throttle, _anim_time)
+		_glow.visible = SimConfig.quality > 0
 	queue_redraw()
 
 
@@ -161,16 +180,18 @@ func trigger_ignition_burst(nozzle_world_m: Vec2D) -> void:
 		)
 
 
-func trigger_explosion(impact_pos_m: Vec2D, impact_speed_mps: float, rocket_rot_rad: float) -> void:
+func trigger_explosion(impact_pos_m: Vec2D, impact_speed_mps: float, rocket_rot_rad: float, fuel_ratio: float = 0.5, mass_kg: float = 6500.0) -> void:
 	_blast_pos_m = impact_pos_m.duplicate_vec()
 	_blast_start = _anim_time
-	_blast_power = clampf(impact_speed_mps / 40.0, 0.35, 1.5)
+	var energy: float = clampf(sqrt(maxf(mass_kg, 1.0) / 6500.0) * (0.50 + 0.85 * clampf(fuel_ratio, 0.0, 1.0)), 0.4, 1.65)
+	_blast_power = clampf(impact_speed_mps / 40.0 * energy, 0.28, 1.75)
 	if planet == null:
 		return
 	var theta: float = planet.get_angle_from_position(impact_pos_m)
 	var up: Vec2D = planet.get_radial_up_at_angle(theta)
 	var tangent: Vec2D = Vec2D.new(cos(theta), sin(theta))
-	var scale_factor: float = clampf(impact_speed_mps / 18.0, 0.85, 2.4)
+	var scale_factor: float = clampf(impact_speed_mps / 18.0 * energy, 0.6, 3.0)
+	var air: float = get_atmosphere_density_ratio(impact_pos_m.distance_to(planet.position_m) - planet.radius_m)
 
 	_explosions.append({
 		"pos_m": impact_pos_m.add(up.mul(2.0)),
@@ -188,7 +209,7 @@ func trigger_explosion(impact_pos_m: Vec2D, impact_speed_mps: float, rocket_rot_
 		"age": 0.0,
 	})
 
-	for _i: int in range(30):
+	for _i: int in range(int([16, 23, 30][SimConfig.quality] * air)):
 		var ang: float = _rng.randf_range(-PI * 0.46, PI * 0.46)
 		var spd: float = _rng.randf_range(5.0, 24.0) * scale_factor
 		var dir: Vec2D = tangent.mul(sin(ang)).add(up.mul(cos(ang)))
@@ -203,7 +224,12 @@ func trigger_explosion(impact_pos_m: Vec2D, impact_speed_mps: float, rocket_rot_
 			col
 		)
 
-	for _k: int in range(44):
+	if air > 0.03:
+		for i: int in range([8, 14, 22][SimConfig.quality]):
+			var side: float = -1.0 if i % 2 == 0 else 1.0
+			_spawn_snow(impact_pos_m.add(up.mul(0.7)), tangent.mul(side * _rng.randf_range(3.0, 15.0) * scale_factor).add(up.mul(_rng.randf_range(1.0, 5.0))), _rng.randf_range(0.12, 0.38), _rng.randf_range(0.5, 1.4))
+
+	for _k: int in range([20, 32, 44][SimConfig.quality]):
 		var ang_s: float = _rng.randf_range(-PI * 0.48, PI * 0.48)
 		var spd_s: float = _rng.randf_range(12.0, 48.0) * scale_factor
 		var dir_s: Vec2D = tangent.mul(sin(ang_s)).add(up.mul(cos(ang_s)))
@@ -220,7 +246,7 @@ func trigger_explosion(impact_pos_m: Vec2D, impact_speed_mps: float, rocket_rot_
 		Color(0.45, 0.58, 0.70, 1.0),
 		SimConfig.COLOR_TURQUOISE,
 	]
-	for d: int in range(MAX_DEBRIS_PIECES):
+	for d: int in range([6, 10, MAX_DEBRIS_PIECES][SimConfig.quality]):
 		var ang_d: float = _rng.randf_range(-PI * 0.44, PI * 0.44)
 		var spd_d: float = _rng.randf_range(8.0, 32.0) * clampf(scale_factor, 0.8, 1.8)
 		var dir_d: Vec2D = tangent.mul(sin(ang_d)).add(up.mul(cos(ang_d)))
@@ -239,7 +265,7 @@ func trigger_explosion(impact_pos_m: Vec2D, impact_speed_mps: float, rocket_rot_
 
 func _emit_exhaust_smoke_and_snow(delta: float, atm: float) -> void:
 	var near_pad_factor: float = clampf(1.0 - _altitude_m / 42.0, 0.0, 1.0)
-	var smoke_rate: float = (10.0 + 46.0 * near_pad_factor) * _throttle * atm
+	var smoke_rate: float = (10.0 + 46.0 * near_pad_factor) * _throttle * atm * [0.38, 0.68, 1.0][SimConfig.quality]
 	_smoke_emit_accum += smoke_rate * delta
 
 	var theta: float = planet.get_angle_from_position(_nozzle_world_m)
@@ -278,7 +304,7 @@ func _emit_exhaust_smoke_and_snow(delta: float, atm: float) -> void:
 			)
 
 	if near_pad_factor > 0.15:
-		var snow_rate: float = 28.0 * near_pad_factor * _throttle
+		var snow_rate: float = 28.0 * near_pad_factor * _throttle * [0.32, 0.65, 1.0][SimConfig.quality]
 		_snow_emit_accum += snow_rate * delta
 		while _snow_emit_accum >= 1.0:
 			_snow_emit_accum -= 1.0
@@ -326,7 +352,7 @@ func _emit_heating_sparks(delta: float) -> void:
 
 
 func _spawn_smoke(pos_m: Vec2D, vel_m: Vec2D, radius_m: float, grow_rate: float, max_life: float, color: Color) -> void:
-	if _smoke.size() >= MAX_SMOKE_PARTICLES:
+	while _smoke.size() >= [36, 72, MAX_SMOKE_PARTICLES][SimConfig.quality]:
 		_smoke.remove_at(0)
 	_smoke.append({
 		"pos_m": pos_m,
@@ -340,7 +366,7 @@ func _spawn_smoke(pos_m: Vec2D, vel_m: Vec2D, radius_m: float, grow_rate: float,
 
 
 func _spawn_snow(pos_m: Vec2D, vel_m: Vec2D, radius_m: float, max_life: float) -> void:
-	if _snow.size() >= MAX_SNOW_PARTICLES:
+	while _snow.size() >= [18, 35, MAX_SNOW_PARTICLES][SimConfig.quality]:
 		_snow.remove_at(0)
 	_snow.append({
 		"pos_m": pos_m,
@@ -352,7 +378,7 @@ func _spawn_snow(pos_m: Vec2D, vel_m: Vec2D, radius_m: float, max_life: float) -
 
 
 func _spawn_spark(pos_m: Vec2D, vel_m: Vec2D, max_life: float) -> void:
-	if _sparks.size() >= MAX_SPARK_PARTICLES:
+	while _sparks.size() >= [26, 52, MAX_SPARK_PARTICLES][SimConfig.quality]:
 		_sparks.remove_at(0)
 	_sparks.append({
 		"pos_m": pos_m,
@@ -461,7 +487,7 @@ func _draw() -> void:
 		_draw_pad_cryo_mist(ppm)
 
 	_draw_blast(ppm)
-	if _engine_active:
+	if _flame_throttle > 0.005 and ppm * SimConfig.ROCKET_HEIGHT_M >= 8.0:
 		_draw_engine_flame(ppm, atm)
 
 	if _mach_number >= 0.84 and _mach_number <= 1.38 and atm > 0.03:
@@ -479,12 +505,10 @@ func _draw() -> void:
 		var life_t: float = clampf(float(p["life"]) / float(p["max_life"]), 0.0, 1.0)
 		var base_col: Color = p["color"]
 		var alpha: float = base_col.a * (1.0 - life_t) * (1.0 - life_t * 0.32)
-		var shade_col: Color = Color(base_col.r * 0.76, base_col.g * 0.80, base_col.b * 0.88, alpha * 0.55)
-		var core_col: Color = Color(base_col.r, base_col.g, base_col.b, alpha * 0.85)
-		var hi_col: Color = Color(minf(base_col.r + 0.08, 1.0), minf(base_col.g + 0.08, 1.0), minf(base_col.b + 0.08, 1.0), alpha * 0.50)
-		draw_circle(p_px + Vector2(-r_px * 0.08, r_px * 0.16), r_px * 1.12, Color(shade_col.r, shade_col.g, shade_col.b, alpha * 0.32))
-		draw_circle(p_px, r_px, core_col)
-		draw_circle(p_px + Vector2(r_px * 0.16, -r_px * 0.18), r_px * 0.58, hi_col)
+		# Soft, asymmetrical vapor sprite instead of hard-edged repeated discs.
+		# Positions remain in Vec2D world metres; the sprite grows at particle age.
+		var size: Vector2 = Vector2.ONE * r_px * 3.2
+		draw_texture_rect(VAPOR, Rect2(p_px - size * 0.5, size), false, Color(base_col.r, base_col.g, base_col.b, alpha))
 
 	for s: Dictionary in _snow:
 		var s_px: Vector2 = origin.world_to_screen(s["pos_m"])
@@ -541,9 +565,12 @@ func _draw() -> void:
 			draw_arc(ex_px, max_r_px * (0.18 + 1.05 * ring2_t), 0.0, TAU, 36, Color(1.0, 0.74, 0.44, (1.0 - ring2_t) * 0.48), 2.0, true)
 
 		# Multi-shell fireball
-		draw_circle(ex_px, cur_r * 1.24, Color(0.26, 0.22, 0.24, (1.0 - t) * 0.30))
-		draw_circle(ex_px, cur_r * 1.12, Color(1.0, 0.40, 0.10, (1.0 - t) * 0.46))
-		draw_circle(ex_px, cur_r * 0.84, Color(1.0, 0.58, 0.22, (1.0 - t) * 0.80))
+		for k: int in range(4):
+			var ang: float = k * 2.399
+			var c: Vector2 = ex_px + Vector2(cos(ang), sin(ang)) * cur_r * 0.27
+			var sz: Vector2 = Vector2.ONE * cur_r * (2.1 + 0.16 * k)
+			if cur_r > 0.05:
+				draw_texture_rect(VAPOR, Rect2(c - sz * 0.5, sz), false, Color(1.0, 0.23 + 0.10 * k, 0.05, (1.0 - t) * 0.84))
 		if t < 0.58:
 			var core_t: float = 1.0 - (t / 0.58)
 			draw_circle(ex_px, cur_r * 0.48, Color(1.0, 0.97, 0.86, core_t * 0.95))
@@ -706,21 +733,27 @@ func _draw_engine_flame(ppm: float, atm: float) -> void:
 	if not origin.is_screen_point_near_viewport(nozzle_px, 260.0):
 		return
 	var vac: float = clampf(1.0 - atm, 0.0, 1.0)
-	var length: float = maxf((3.0 + 10.0 * _throttle) * (1.0 + 0.7 * vac) * ppm, 6.0 * _throttle)
-	var width: float = maxf((0.7 + 0.3 * _throttle) * (1.0 + 1.8 * vac) * ppm, 2.2)
+	var length_m: float = (3.0 + 10.0 * _flame_throttle) * (1.0 + 0.7 * vac)
+	# Deflector trench catches the jet at liftoff. Prevent the visual flame
+	# from painting through the snow and concrete on the launch deck.
+	if _altitude_m < 20.0:
+		length_m = minf(length_m, _altitude_m + 2.25)
+	var length: float = maxf(length_m * ppm, 6.0 * _flame_throttle)
+	var width: float = maxf((0.7 + 0.3 * _flame_throttle) * (1.0 + 1.8 * vac) * ppm, 2.2)
 	draw_set_transform(nozzle_px, _rocket_rot_rad, Vector2.ONE)
-	draw_circle(Vector2(0, length * 0.12), width * 2.6, Color(1.0, 0.55, 0.2, 0.14 * _throttle))
+	var glow_size: Vector2 = Vector2(width * 5.0, width * 4.0)
+	draw_texture_rect(VAPOR, Rect2(-glow_size * 0.5, glow_size), false, Color(1.0, 0.58, 0.22, 0.70 * _flame_throttle))
 	# Outer to inner: [width, length, colour]
-	_plume(width * 1.55, length * 1.15, Color(0.95, 0.30, 0.12, 0.45 - 0.2 * vac), 0.0)
-	_plume(width * 1.10, length * 0.95, Color(1.0, 0.62, 0.22, 0.80 - 0.3 * vac), 1.7)
-	_plume(width * 0.72, length * 0.66, Color(0.45, 0.80, 1.0, 0.90), 3.1)
-	_plume(width * 0.40, length * 0.40, Color(0.98, 1.0, 1.0, 1.0), 4.6)
+	_plume(width * 1.55, length * 1.15, Color(0.95, 0.30, 0.12, (0.45 - 0.2 * vac) * _flame_throttle), 0.0)
+	_plume(width * 1.10, length * 0.95, Color(1.0, 0.62, 0.22, (0.80 - 0.3 * vac) * _flame_throttle), 1.7)
+	_plume(width * 0.72, length * 0.66, Color(0.45, 0.80, 1.0, 0.90 * _flame_throttle), 3.1)
+	_plume(width * 0.40, length * 0.40, Color(0.98, 1.0, 1.0, _flame_throttle), 4.6)
 	if atm > 0.3 and length > 26.0:
 		for k: int in range(4):
 			var c := Vector2(0, length * (0.12 + 0.12 * k))
 			var r: float = width * (0.30 - 0.045 * k) * (1.0 + 0.1 * sin(_anim_time * 60.0 + k))
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]),
-					Color(1.0, 0.97, 0.90, (0.8 - 0.16 * k) * atm))
+					Color(1.0, 0.97, 0.90, (0.8 - 0.16 * k) * atm * _flame_throttle))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -729,8 +762,9 @@ func _plume(w: float, length: float, col: Color, phase: float) -> void:
 	var prev_l := Vector2(-w * 0.55, 0)
 	var prev_r := Vector2(w * 0.55, 0)
 	var prev_c: Color = col
-	for i: int in range(1, 13):
-		var t: float = i / 12.0
+	var segments: int = [7, 10, 14][SimConfig.quality]
+	for i: int in range(1, segments + 1):
+		var t: float = float(i) / float(segments)
 		var ripple: float = 1.0 + 0.13 * sin(t * 17.0 - _anim_time * 38.0 + phase) * t
 		var half: float = w * (0.55 + 0.9 * t) * (1.0 - t) * 1.35 * ripple + 0.3
 		var x: float = sin(_anim_time * 23.0 + t * 6.0 + phase) * w * 0.12 * t

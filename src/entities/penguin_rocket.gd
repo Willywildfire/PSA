@@ -547,7 +547,7 @@ func _on_body_impacted(body: SimBody, total_impact_speed_mps: float, contact_pos
 			if visual_root != null:
 				visual_root.visible = false
 			if effects_node != null:
-				effects_node.trigger_explosion(contact_pos_m, impact_speed_mps, sim_body.rotation_rad)
+				effects_node.trigger_explosion(contact_pos_m, impact_speed_mps, sim_body.rotation_rad, sim_body.get_fuel_ratio(), sim_body.mass_kg)
 
 	last_trajectory = {}
 	state_changed.emit(flight_state)
@@ -744,6 +744,7 @@ func update_visuals(delta: float, sim_paused: bool) -> void:
 	)
 
 	var heat_r: float = sim_body.aero_heating_ratio if flight_state != FlightState.DESTROYED else 0.0
+	var motor_heat: float = throttle if is_producing_thrust() else 0.0
 
 	if visual_root != null:
 		visual_root.visible = show_detail
@@ -754,7 +755,7 @@ func update_visuals(delta: float, sim_paused: bool) -> void:
 			if fins_node != null:
 				fins_node.update_scale(ppm, true and has_fins_installed, dmg_tint, heat_r * 0.5)
 			if engine_node != null:
-				engine_node.update_scale(ppm, true, dmg_tint, heat_r * 0.35)
+				engine_node.update_scale(ppm, true, dmg_tint, maxf(heat_r * 0.35, motor_heat * 0.9))
 			if tank_node != null:
 				tank_node.update_scale(ppm, true, dmg_tint, heat_r * 0.65)
 			if capsule_node != null:
@@ -763,7 +764,7 @@ func update_visuals(delta: float, sim_paused: bool) -> void:
 	if effects_node != null:
 		effects_node.update_engine_state(
 			delta,
-			throttle,
+			throttle if is_producing_thrust() else 0.0,
 			get_altitude_m(),
 			get_nozzle_world_position_m(),
 			sim_body.rotation_rad,
