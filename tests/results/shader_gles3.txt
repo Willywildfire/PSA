@@ -1,5 +1,0 @@
-GLES: OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits)
-[OK] atmosphere_sky.gdshader
-[OK] planet_globe.gdshader
-[OK] post_fx.gdshader
-[OK] starfield.gdshader
